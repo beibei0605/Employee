@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 学习计划</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .presentation {
+            width: 100%;
+            max-width: 1200px;
+            aspect-ratio: 16/9;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+            padding: 50px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* 封面 */
+        .cover-slide {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            color: white;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .cover-slide .ai-icon {
+            font-size: 8em;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .cover-slide h1 {
+            font-size: 4.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .cover-slide .subtitle {
+            font-size: 1.8em;
+            opacity: 0.95;
+            margin-bottom: 10px;
+        }
+
+        .cover-slide .tagline {
+            font-size: 1.2em;
+            margin-top: 30px;
+            opacity: 0.8;
+        }
+
+        /* 内容幻灯片 */
+        .content-slide h2 {
+            color: #667eea;
+            font-size: 2.2em;
+            margin-bottom: 25px;
+            border-bottom: 4px solid #667eea;
+            padding-bottom: 12px;
+        }
+
+        .content-slide ul {
+            list-style: none;
+            font-size: 1.15em;
+            line-height: 1.8;
+        }
+
+        .content-slide ul li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+        }
+
+        .content-slide ul li::before {
+            content: "▶";
+            position: absolute;
+            left: 0;
+            color: #764ba2;
+            font-size: 0.8em;
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: bold;
+        }
+
+        .box {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8eaf0 100%);
+            padding: 18px;
+            border-radius: 10px;
+            margin: 12px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .two-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-top: 15px;
+        }
+
+        .column {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #dee2e6;
+        }
+
+        .column h3 {
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: 1.2em;
+        }
+
+        .column ul {
+            font-size: 0.95em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.95em;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover td {
+            background: #f8f9fa;
+        }
+
+        /* 时间轴样式 */
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+        }
+
+        .timeline-item {
+            text-align: center;
+            flex: 1;
+            padding: 15px;
+            background: #f8f9fa;
+            margin: 0 5px;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .timeline-item .period {
+            font-size: 1.5em;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .timeline-item .content {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .timeline-item::after {
+            content: "→";
+            position: absolute;
+            right: -15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #667eea;
+            font-size: 1.5em;
+        }
+
+        .timeline-item:last-child::after {
+            display: none;
+        }
+
+        /* 导航按钮 */
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(102, 126, 234, 0.9);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5em;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .nav-btn:hover {
+            background: #667eea;
+            transform: translateY(-50%) scale(1.15);
+        }
+
+        .nav-btn.prev { left: 20px; }
+        .nav-btn.next { right: 20px; }
+
+        .page-number {
+            position: absolute;
+            bottom: 18px;
+            right: 30px;
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.4s ease;
+        }
+
+        .emoji-large { font-size: 1.3em; }
+
+        .tip-box {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%);
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-size: 0.95em;
+        }
+
+        .tip-box::before {
+            content: "💡 ";
+            font-weight: bold;
+        }
+
+        .stage-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border-left: 5px solid #667eea;
+        }
+
+        .stage-card h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .resource-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .resource-card .icon {
+            font-size: 2em;
+            margin-bottom: 8px;
+        }
+
+        .resource-card h4 {
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .resource-card p {
+            font-size: 0.85em;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        <!-- 幻灯片 1: 封面 -->
+        <div class="slide active cover-slide">
+            <div class="ai-icon">🤖</div>
+            <h1>AI 学习计划</h1>
+            <p class="subtitle">从零基础到AI工程师</p>
+            <p class="tagline">机器学习 · 深度学习 · NLP · CV</p>
+            <p style="margin-top: 40px; font-size: 1em; opacity: 0.7;">按 → 键或点击按钮翻页</p>
+        </div>
+
+        <!-- 幻灯片 2: 学习路线概览 -->
+        <div class="slide content-slide">
+            <h2>🗺️ 学习路线概览</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="period">基础准备</div>
+                    <div class="content">数学 + Python<br>(2个月)</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="period">机器学习</div>
+                    <div class="content">经典算法<br>(2-3个月)</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="period">深度学习</div>
+                    <div class="content">神经网络<br>(3-4个月)</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="period">专项深入</div>
+                    <div class="content">NLP/CV/RL<br>(4-6个月)</div>
+                </div>
+            </div>
+            <div class="box" style="text-align: center; margin-top: 30px;">
+                <span class="highlight">总时长：约 1-1.5 年</span> → 持续学习 + 项目实战
+            </div>
+        </div>
+
+        <!-- 幻灯片 3: 数学基础 -->
+        <div class="slide content-slide">
+            <h2>📐 数学基础准备</h2>
+            <div class="two-columns">
+                <div class="column">
+                    <h3>🔢 线性代数</h3>
+                    <ul style="font-size: 0.9em;">
+                        <li>向量与矩阵运算</li>
+                        <li>特征值与特征向量</li>
+                        <li>矩阵分解（SVD、PCA）</li>
+                    </ul>
+                </div>
+                <div class="column">
+                    <h3>📊 概率统计</h3>
+                    <ul style="font-size: 0.9em;">
+                        <li>条件概率与贝叶斯</li>
+                        <li>随机变量与分布</li>
+                        <li>假设检验</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="stage-card" style="margin-top: 15px;">
+                <h4>📈 微积分</h4>
+                <p style="font-size: 0.9em; color: #666;">导数、梯度、梯度下降、链式法则、优化基础</p>
+            </div>
+            <div class="tip-box">
+                推荐资源：3Blue1Brown《线性代数本质》《微积分本质》视频系列
+            </div>
+        </div>
+
+        <!-- 幻灯片 4: Python基础 -->
+        <div class="slide content-slide">
+            <h2>🐍 Python 必备技能</h2>
+            <ul>
+                <li class="emoji-large">✅ <span class="highlight">NumPy</span> - 数值计算与矩阵运算</li>
+                <li class="emoji-large">✅ <span class="highlight">Pandas</span> - 数据处理与分析</li>
+                <li class="emoji-large">✅ <span class="highlight">Matplotlib</span> - 数据可视化</li>
+                <li class="emoji-large">✅ <span class="highlight">Scikit-learn</span> - 机器学习库</li>
+            </ul>
+            <div class="box" style="margin-top: 20px; font-family: monospace; background: #2d2d2d; color: #f8f8f2; padding: 20px;">
+                <p style="color: #66d9ef;">import</p> <p style="color: #e6db74;">torch</p><br>
+                <p style="color: #66d9ef;">import</p> <p style="color: #e6db74;">torch.nn</p> <p style="color: #66d9ef;">as</p> nn<br>
+                <p style="color: #66d9ef;">import</p> <p style="color: #e6db74;">pandas</p> <p style="color: #66d9ef;">as</p> pd<br>
+                <p style="color: #66d9ef;">import</p> <p style="color: #e6db74;">matplotlib.pyplot</p> <p style="color: #66d9ef;">as</p> plt
+            </div>
+        </div>
+
+        <!-- 幻灯片 5: 机器学习算法 -->
+        <div class="slide content-slide">
+            <h2>🔧 机器学习经典算法</h2>
+            <table>
+                <tr>
+                    <th>算法类型</th>
+                    <th>具体算法</th>
+                    <th>应用场景</th>
+                </tr>
+                <tr>
+                    <td><strong>线性模型</strong></td>
+                    <td>线性回归、逻辑回归</td>
+                    <td>分类、回归</td>
+                </tr>
+                <tr>
+                    <td><strong>树模型</strong></td>
+                    <td>决策树、随机森林、XGBoost</td>
+                    <td>分类、回归</td>
+                </tr>
+                <tr>
+                    <td><strong>聚类</strong></td>
+                    <td>K-Means、DBSCAN</td>
+                    <td>数据分组</td>
+                </tr>
+                <tr>
+                    <td><strong>降维</strong></td>
+                    <td>PCA、t-SNE</td>
+                    <td>特征提取</td>
+                </tr>
+                <tr>
+                    <td><strong>SVM</strong></td>
+                    <td>支持向量机</td>
+                    <td>分类、回归</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- 幻灯片 6: 深度学习框架 -->
+        <div class="slide content-slide">
+            <h2>🧠 深度学习框架对比</h2>
+            <div class="two-columns">
+                <div class="column" style="background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);">
+                    <h3 style="color: #d35400;">🔥 PyTorch</h3>
+                    <ul style="font-size: 0.9em;">
+                        <li>动态计算图</li>
+                        <li>易于调试</li>
+                        <li>研究首选</li>
+                        <li>社区活跃</li>
+                        <li><strong>推荐⭐⭐⭐⭐⭐</strong></li>
+                    </ul>
+                </div>
+                <div class="column" style="background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);">
+                    <h3 style="color: #fff;">📦 TensorFlow</h3>
+                    <ul style="font-size: 0.9em; color: #2d3436;">
+                        <li>静态计算图</li>
+                        <li>部署方便</li>
+                        <li>工业应用广</li>
+                        <li>Keras 高级API</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="tip-box" style="margin-top: 15px;">
+                建议初学者从 PyTorch 入手，更适合学习和研究
+            </div>
+        </div>
+
+        <!-- 幻灯片 7: CNN卷积神经网络 -->
+        <div class="slide content-slide">
+            <h2>👁️ 卷积神经网络 CNN</h2>
+            <ul>
+                <li><span class="highlight">卷积层</span> - 提取图像特征</li>
+                <li><span class="highlight">池化层</span> - 降维、减少参数</li>
+                <li><span class="highlight">Batch Normalization</span> - 加速训练</li>
+                <li><span class="highlight">Dropout</span> - 防止过拟合</li>
+            </ul>
+            <div class="box" style="margin-top: 15px;">
+                <strong>经典架构：</strong>
+                LeNet → AlexNet → VGG → ResNet → EfficientNet → Vision Transformer
+            </div>
+            <div class="tip-box">
+                应用：图像分类、目标检测(YOLO)、语义分割、人脸识别
+            </div>
+        </div>
+
+        <!-- 幻灯片 8: NLP自然语言处理 -->
+        <div class="slide content-slide">
+            <h2>💬 自然语言处理 NLP</h2>
+            <ul>
+                <li class="emoji-large">✅ <span class="highlight">Word Embeddings</span> - Word2Vec, GloVe</li>
+                <li class="emoji-large">✅ <span class="highlight">RNN/LSTM/GRU</span> - 序列建模</li>
+                <li class="emoji-large">✅ <span class="highlight">Transformer</span> - 注意力机制</li>
+                <li class="emoji-large">✅ <span class="highlight">BERT</span> - 双向编码预训练</li>
+                <li class="emoji-large">✅ <span class="highlight">GPT</span> - 生成式预训练</li>
+            </ul>
+            <div class="box" style="margin-top: 15px;">
+                <strong>大语言应用：</strong>文本分类、情感分析、机器翻译、问答系统、RAG、LangChain
+            </div>
+        </div>
+
+        <!-- 幻灯片 9: 学习资源推荐 -->
+        <div class="slide content-slide">
+            <h2>📚 推荐学习资源</h2>
+            <div class="grid-3">
+                <div class="resource-card">
+                    <div class="icon">🎥</div>
+                    <h4>在线课程</h4>
+                    <p>吴恩达 ML/DL</p>
+                    <p>李宏毅 ML</p>
+                    <p>李沐 动手学DL</p>
+                </div>
+                <div class="resource-card">
+                    <div class="icon">📖</div>
+                    <h4>经典书籍</h4>
+                    <p>西瓜书-周志华</p>
+                    <p>花书-Goodfellow</p>
+                    <p>动手学DL</p>
+                </div>
+                <div class="resource-card">
+                    <div class="icon">💻</div>
+                    <h4>实战平台</h4>
+                    <p>Kaggle竞赛</p>
+                    <p>Google Colab</p>
+                    <p>Hugging Face</p>
+                </div>
+            </div>
+            <div class="tip-box" style="margin-top: 20px;">
+                推荐学习路径：吴恩达课程 → 李沐动手学 → Kaggle竞赛 → 论文复现
+            </div>
+        </div>
+
+        <!-- 幻灯片 10: 实战项目 -->
+        <div class="slide content-slide">
+            <h2>💻 实战项目路线</h2>
+            <div class="stage-card">
+                <h4>🟢 入门项目</h4>
+                <p style="font-size: 0.9em; color: #666;">房价预测 | 垃圾邮件分类 | 手写数字识别(MNIST) | 泰坦尼克号生存预测</p>
+            </div>
+            <div class="stage-card">
+                <h4>🟡 进阶项目</h4>
+                <p style="font-size: 0.9em; color: #666;">人脸识别 | 情感分析 | 目标检测 | 推荐系统 | 股票预测</p>
+            </div>
+            <div class="stage-card">
+                <h4>🔴 高级项目</h4>
+                <p style="font-size: 0.9em; color: #666;">AI问答系统 | 智能客服 | 自动驾驶模拟 | 医疗影像诊断 | LLM应用</p>
+            </div>
+        </div>
+
+        <!-- 幻灯片 11: 学习建议 -->
+        <div class="slide content-slide">
+            <h2>💡 学习建议与技巧</h2>
+            <ul>
+                <li class="emoji-large">✅ <span class="highlight">721原则</span> - 70%实践 + 20%理论 + 10%讨论</li>
+                <li class="emoji-large">✅ <span class="highlight">项目驱动</span> - 以项目为中心学习</li>
+                <li class="emoji-large">✅ <span class="highlight">阅读论文</span> - 复现代码加深理解</li>
+                <li class="emoji-large">✅ <span class="highlight">参与竞赛</span> - Kaggle练手，学习Top方案</li>
+                <li class="emoji-large">✅ <span class="highlight">记录总结</span> - 写博客、整理GitHub</li>
+            </ul>
+            <div class="tip-box" style="margin-top: 20px;">
+                避免误区：只看视频不写代码 | 直接学深度学习 | 追求最新模型 | 单打独斗
+            </div>
+        </div>
+
+        <!-- 幻灯片 12: 六个月计划 -->
+        <div class="slide content-slide">
+            <h2>📅 六个月学习计划</h2>
+            <table>
+                <tr>
+                    <th>阶段</th>
+                    <th>时间</th>
+                    <th>学习内容</th>
+                </tr>
+                <tr>
+                    <td><strong>基础准备</strong></td>
+                    <td>第1-2月</td>
+                    <td>数学 + Python + 数据处理</td>
+                </tr>
+                <tr>
+                    <td><strong>机器学习</strong></td>
+                    <td>第3-4月</td>
+                    <td>ML算法 + Kaggle竞赛</td>
+                </tr>
+                <tr>
+                    <td><strong>深度学习</strong></td>
+                    <td>第5-7月</td>
+                    <td>CNN + RNN + 实战项目</td>
+                </tr>
+                <tr>
+                    <td><strong>专项深入</strong></td>
+                    <td>第8月+</td>
+                    <td>NLP/CV/RL + 论文</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- 幻灯片 13: 职业方向 -->
+        <div class="slide content-slide">
+            <h2>🎯 AI 职业发展方向</h2>
+            <div class="two-columns">
+                <div class="column">
+                    <h3>🔬 算法工程师</h3>
+                    <p style="font-size: 0.85em; color: #666; margin-top: 8px;">
+                        要求：数学功底强、论文阅读能力<br>
+                        方向：推荐算法、广告算法
+                    </p>
+                </div>
+                <div class="column">
+                    <h3>⚙️ ML工程师</h3>
+                    <p style="font-size: 0.85em; color: #666; margin-top: 8px;">
+                        要求：工程能力强、模型部署<br>
+                        方向：模型优化、数据管道
+                    </p>
+                </div>
+            </div>
+            <div class="two-columns" style="margin-top: 15px;">
+                <div class="column">
+                    <h3>📊 数据科学家</h3>
+                    <p style="font-size: 0.85em; color: #666; margin-top: 8px;">
+                        要求：业务理解、统计分析<br>
+                        方向：数据分析、商业智能
+                    </p>
+                </div>
+                <div class="column">
+                    <h3>👁️ CV/NLP工程师</h3>
+                    <p style="font-size: 0.85em; color: #666; margin-top: 8px;">
+                        要求：领域专业性强<br>
+                        方向：图像处理、语音识别
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 幻灯片 14: 封底 -->
+        <div class="slide cover-slide">
+            <div style="font-size: 6em; margin-bottom: 25px;">🚀</div>
+            <h1>开始你的 AI 之旅！</h1>
+            <p class="subtitle" style="margin-top: 25px; font-size: 1.3em;">
+                "AI is the new electricity"
+            </p>
+            <p style="margin-top: 30px; font-size: 1em; opacity: 0.8;">
+                坚持学习 · 持续实践 · 勇于探索
+            </p>
+            <p style="margin-top: 35px; font-size: 1.4em;">加油！💪</p>
+        </div>
+
+        <!-- 导航 -->
+        <button class="nav-btn prev" onclick="changeSlide(-1)">◀</button>
+        <button class="nav-btn next" onclick="changeSlide(1)">▶</button>
+        <div class="page-number">
+            <span id="currentSlide">1</span> / <span id="totalSlides">14</span>
+        </div>
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+
+            if (n >= totalSlides) currentSlide = 0;
+            else if (n < 0) currentSlide = totalSlides - 1;
+            else currentSlide = n;
+
+            slides[currentSlide].classList.add('active');
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                changeSlide(1);
+            } else if (e.key === 'ArrowLeft') {
+                changeSlide(-1);
+            }
+        });
+
+        const initialProgress = (1 / totalSlides) * 100;
+        document.getElementById('progressBar').style.width = initialProgress + '%';
+    </script>
+</body>
+</html>

@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confluence文章统计报表 - 陈萍</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .card h3 {
+            color: #333;
+            font-size: 1em;
+            margin-bottom: 10px;
+            opacity: 0.8;
+        }
+
+        .card .number {
+            font-size: 3em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .stats-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .stats-table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .stats-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .stats-table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .year-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .article-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .article-item {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            padding: 15px 20px;
+            transition: all 0.3s ease;
+        }
+
+        .article-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .article-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .article-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .article-link {
+            color: #667eea;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .article-link:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9em;
+            border-top: 1px solid #eee;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Confluence 文章统计报表</h1>
+            <p class="subtitle">作者: <strong>陈萍</strong> | 生成时间: 2026-03-03 15:14:26</p>
+        </div>
+
+        <div class="content">
+            <!-- 汇总卡片 -->
+            <div class="summary-cards">
+                <div class="card">
+                    <h3>📝 总文章数</h3>
+                    <div class="number">27</div>
+                </div>
+                <div class="card">
+                    <h3>📅 涉及年份</h3>
+                    <div class="number">2</div>
+                </div>
+                <div class="card">
+                    <h3>📈 最高年份</h3>
+                    <div class="number" style="font-size: 2em;">
+                        2025
+                    </div>
+                </div>
+            </div>
+
+            <!-- 统计表格 -->
+            <div class="section">
+                <h2 class="section-title">📋 年份统计详情</h2>
+                <table class="stats-table">
+                    <thead>
+                        <tr>
+                            <th>年份</th>
+                            <th>文章数量</th>
+                            <th>占比</th>
+                            <th>分布</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                        <tr>
+                            <td><span class="year-badge">2024</span></td>
+                            <td><strong>13</strong> 篇</td>
+                            <td>48.1%</td>
+                            <td style="width: 30%;">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 92.85714285714286%;"></div>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td><span class="year-badge">2025</span></td>
+                            <td><strong>14</strong> 篇</td>
+                            <td>51.9%</td>
+                            <td style="width: 30%;">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 100.0%;"></div>
+                                </div>
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 文章列表 -->
+            <div class="section">
+                <h2 class="section-title">📄 文章列表</h2>
+
+                <h3 style="margin: 20px 0 15px 0; color: #667eea;">2024 (13 篇)</h3>
+                <div class="article-list">
+
+                    <div class="article-item">
+                        <div class="article-title">OA应用</div>
+                        <div class="article-meta">
+                            <span>📅 九月 09, 2024</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=329183" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">协同事项操作方式</div>
+                        <div class="article-meta">
+                            <span>📅 九月 09, 2024</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=329190" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">如何发布新闻</div>
+                        <div class="article-meta">
+                            <span>📅 九月 09, 2024</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=329216" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">知识广场介绍</div>
+                        <div class="article-meta">
+                            <span>📅 九月 09, 2024</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=329313" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">个人设置配置介绍</div>
+                        <div class="article-meta">
+                            <span>📅 九月 09, 2024</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=329419" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">如何修改个人空间</div>
+                        <div class="article-meta">
+                            <span>📅 九月 29, 2024</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=329426" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">OA文档库中子文件夹如何继承</div>
+                        <div class="article-meta">
+                            <span>📅 九月 27, 2024</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=329876" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">OA找回密码</div>
+                        <div class="article-meta">
+                            <span>📅 九月 29, 2024</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=329883" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">查看跟踪事项</div>
+                        <div class="article-meta">
+                            <span>📅 九月 29, 2024</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=329893" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">如何设置我的快捷</div>
+                        <div class="article-meta">
+                            <span>📅 九月 29, 2024</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=329906" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">如何进行M3许可数的分配</div>
+                        <div class="article-meta">
+                            <span>📅 十一月 04, 2024</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=330781" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">集团文档介绍</div>
+                        <div class="article-meta">
+                            <span>📅 十一月 04, 2024</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=330785" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">单位文档介绍</div>
+                        <div class="article-meta">
+                            <span>📅 十一月 04, 2024</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=330793" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <h3 style="margin: 20px 0 15px 0; color: #667eea;">2025 (14 篇)</h3>
+                <div class="article-list">
+
+                    <div class="article-item">
+                        <div class="article-title">如何加入宁波华翔企业微信</div>
+                        <div class="article-meta">
+                            <span>📅 九月 12, 2025</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=25788697" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">华翔企业微信底部导航栏介绍</div>
+                        <div class="article-meta">
+                            <span>📅 九月 12, 2025</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=25788709" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">【新员工】协同平台PC端登录方式</div>
+                        <div class="article-meta">
+                            <span>📅 十月 27, 2025</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=25788900" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">【新员工】OA平台手机端登录方式</div>
+                        <div class="article-meta">
+                            <span>📅 十月 27, 2025</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=25788907" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">【新员工】基础模块操作——个人空间介绍</div>
+                        <div class="article-meta">
+                            <span>📅 十一月 11, 2025</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=25788909" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">【新员工】基础模块操作——信息完善</div>
+                        <div class="article-meta">
+                            <span>📅 十一月 11, 2025</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=25788911" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">[新员工】应用功能操作——如何发起单据申请？</div>
+                        <div class="article-meta">
+                            <span>📅 十一月 11, 2025</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=25788913" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">【新员工】应用功能操作——如何填写单据信息？</div>
+                        <div class="article-meta">
+                            <span>📅 十一月 11, 2025</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=25788915" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">【新员工】应用功能操作——单据如何撤销？</div>
+                        <div class="article-meta">
+                            <span>📅 十一月 11, 2025</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=25788917" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">【新员工】应用功能操作——如何审批/办理文件？</div>
+                        <div class="article-meta">
+                            <span>📅 十一月 11, 2025</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=25788919" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">【新员工】应用功能操作——不同意时如何回退？</div>
+                        <div class="article-meta">
+                            <span>📅 十一月 11, 2025</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=25788921" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">【新员工】应用功能操作——如何查询经办过的文件？</div>
+                        <div class="article-meta">
+                            <span>📅 十一月 11, 2025</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=25788923" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">【新员工】应用功能操作——审批中如何加签？</div>
+                        <div class="article-meta">
+                            <span>📅 十一月 11, 2025</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=25788925" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                    <div class="article-item">
+                        <div class="article-title">【新员工】应用操作功能-如何打印？</div>
+                        <div class="article-meta">
+                            <span>📅 十二月 12, 2025</span>
+                            <span>🔗 <a href="https://wiki.nbhx.com.cn/pages/viewpage.action?pageId=25791595" target="_blank" class="article-link">查看文章</a></span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>本报表由 Python 脚本自动生成 | Confluence 知识库文章统计</p>
+        </div>
+    </div>
+
+</body>
+</html>

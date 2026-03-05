@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python 学习路线</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            background: #1a1a2e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .presentation {
+            width: 100%;
+            max-width: 1200px;
+            aspect-ratio: 16/9;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+            padding: 60px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* 封面 */
+        .cover-slide {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .cover-slide h1 {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .cover-slide .subtitle {
+            font-size: 1.5em;
+            opacity: 0.9;
+        }
+
+        .cover-slide .python-logo {
+            font-size: 8em;
+            margin-bottom: 30px;
+        }
+
+        /* 内容幻灯片 */
+        .content-slide h2 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            border-bottom: 4px solid #667eea;
+            padding-bottom: 15px;
+        }
+
+        .content-slide ul {
+            list-style: none;
+            font-size: 1.3em;
+            line-height: 2;
+        }
+
+        .content-slide ul li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .content-slide ul li::before {
+            content: "▶";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+        }
+
+        .content-slide .highlight {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: bold;
+        }
+
+        .content-slide .box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .content-slide .two-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .content-slide .column {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .content-slide .column h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .content-slide table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .content-slide th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .content-slide td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        /* 导航按钮 */
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(102, 126, 234, 0.8);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5em;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .nav-btn:hover {
+            background: #667eea;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .nav-btn.prev {
+            left: 20px;
+        }
+
+        .nav-btn.next {
+            right: 20px;
+        }
+
+        /* 页码 */
+        .page-number {
+            position: absolute;
+            bottom: 20px;
+            right: 30px;
+            color: #666;
+            font-size: 1em;
+        }
+
+        /* 进度条 */
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: #667eea;
+            transition: width 0.3s ease;
+        }
+
+        /* 特殊样式 */
+        .emoji-large {
+            font-size: 1.5em;
+        }
+
+        .tip-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .tip-box::before {
+            content: "💡 提示：";
+            font-weight: bold;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        <!-- 幻灯片 1: 封面 -->
+        <div class="slide active cover-slide">
+            <div class="python-logo">🐍</div>
+            <h1>Python 学习路线</h1>
+            <p class="subtitle">从零基础到实战项目</p>
+            <p style="margin-top: 40px; font-size: 1.2em;">按 → 键或点击按钮翻页</p>
+        </div>
+
+        <!-- 幻灯片 2: 为什么要学Python -->
+        <div class="slide content-slide">
+            <h2>🤔 为什么要学 Python？</h2>
+            <ul>
+                <li class="emoji-large">✅ <span class="highlight">语法简洁</span> - 易学易用，适合初学者</li>
+                <li class="emoji-large">✅ <span class="highlight">应用广泛</span> - Web、数据、AI、自动化等</li>
+                <li class="emoji-large">✅ <span class="highlight">资源丰富</span> - 大量库和社区支持</li>
+                <li class="emoji-large">✅ <span class="highlight">就业机会多</span> - 市场需求持续增长</li>
+            </ul>
+            <div class="tip-box" style="margin-top: 30px;">
+                Python 连续多年被评为最受欢迎的编程语言！
+            </div>
+        </div>
+
+        <!-- 幻灯片 3: 学习阶段概览 -->
+        <div class="slide content-slide">
+            <h2>📚 学习阶段概览</h2>
+            <div class="two-columns">
+                <div class="column">
+                    <h3>🌱 入门阶段 (1-2月)</h3>
+                    <ul style="font-size: 1em;">
+                        <li>基础语法</li>
+                        <li>控制流程</li>
+                        <li>数据结构</li>
+                        <li>函数基础</li>
+                    </ul>
+                </div>
+                <div class="column">
+                    <h3>🌿 进阶阶段 (2-3月)</h3>
+                    <ul style="font-size: 1em;">
+                        <li>面向对象</li>
+                        <li>文件操作</li>
+                        <li>模块与包</li>
+                        <li>异常处理</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="box" style="margin-top: 20px; text-align: center;">
+                <h3 style="color: #667eea;">🚀 实战阶段 (持续学习)</h3>
+                <p>Web开发 / 数据分析 / 爬虫 / 自动化</p>
+            </div>
+        </div>
+
+        <!-- 幻灯片 4: 入门 - 基础语法 -->
+        <div class="slide content-slide">
+            <h2>📖 入门：基础语法</h2>
+            <ul>
+                <li><span class="highlight">环境搭建</span> - 安装 Python + IDE (VS Code/PyCharm)</li>
+                <li><span class="highlight">变量与类型</span> - int, float, str, bool</li>
+                <li><span class="highlight">运算符</span> - 算术、比较、逻辑</li>
+                <li><span class="highlight">输入输出</span> - print(), input()</li>
+            </ul>
+            <div class="box" style="margin-top: 20px; font-family: monospace; background: #2d2d2d; color: #f8f8f2;">
+                <p style="color: #66d9ef;">print</p>(<p style="color: #e6db74;">"Hello, World!"</p>)
+            </div>
+        </div>
+
+        <!-- 幻灯片 5: 入门 - 控制流程 -->
+        <div class="slide content-slide">
+            <h2>📖 入门：控制流程</h2>
+            <div class="two-columns">
+                <div class="column">
+                    <h3>🔀 条件语句</h3>
+                    <ul style="font-size: 0.9em;">
+                        <li>if 语句</li>
+                        <li>if-else 语句</li>
+                        <li>if-elif-else</li>
+                    </ul>
+                </div>
+                <div class="column">
+                    <h3>🔁 循环语句</h3>
+                    <ul style="font-size: 0.9em;">
+                        <li>for 循环</li>
+                        <li>while 循环</li>
+                        <li>break / continue</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="box" style="margin-top: 20px;">
+                <strong>💡 重点：</strong>列表推导式是 Python 的特色写法！
+            </div>
+        </div>
+
+        <!-- 幻灯片 6: 入门 - 数据结构 -->
+        <div class="slide content-slide">
+            <h2>📖 入门：四大数据结构</h2>
+            <table>
+                <tr>
+                    <th>类型</th>
+                    <th>特点</th>
+                    <th>示例</th>
+                </tr>
+                <tr>
+                    <td><strong>列表 List</strong></td>
+                    <td>可变、有序</td>
+                    <td>[1, 2, 3]</td>
+                </tr>
+                <tr>
+                    <td><strong>元组 Tuple</strong></td>
+                    <td>不可变、有序</td>
+                    <td>(1, 2, 3)</td>
+                </tr>
+                <tr>
+                    <td><strong>字典 Dict</strong></td>
+                    <td>键值对</td>
+                    <td>{'key': 'value'}</td>
+                </tr>
+                <tr>
+                    <td><strong>集合 Set</strong></td>
+                    <td>无序、去重</td>
+                    <td>{1, 2, 3}</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- 幻灯片 7: 进阶 - 面向对象 -->
+        <div class="slide content-slide">
+            <h2>🌿 进阶：面向对象编程</h2>
+            <ul>
+                <li><span class="highlight">类与对象</span> - 封装数据和方法</li>
+                <li><span class="highlight">继承</span> - 代码复用</li>
+                <li><span class="highlight">多态</span> - 灵活调用</li>
+                <li><span class="highlight">魔术方法</span> - __init__, __str__ 等</li>
+            </ul>
+            <div class="box" style="margin-top: 20px; font-family: monospace; background: #2d2d2d; color: #f8f8f2; font-size: 0.9em;">
+                <p style="color: #66d9ef;">class</p> <p style="color: #a6e22e;">Dog</p>:<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<p style="color: #66d9ef;">def</p> <p style="color: #a6e22e;">__init__</p>(<p style="color: #fd971f;">self</p>, name):<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<p style="color: #fd971f;">self</p>.name = name
+            </div>
+        </div>
+
+        <!-- 幻灯片 8: 实战方向 -->
+        <div class="slide content-slide">
+            <h2>🚀 实战方向选择</h2>
+            <div class="two-columns">
+                <div class="column">
+                    <h3>🌐 Web 开发</h3>
+                    <p style="font-size: 0.9em;">Flask / FastAPI / Django</p>
+                </div>
+                <div class="column">
+                    <h3>📊 数据分析</h3>
+                    <p style="font-size: 0.9em;">NumPy / Pandas / Matplotlib</p>
+                </div>
+            </div>
+            <div class="two-columns" style="margin-top: 15px;">
+                <div class="column">
+                    <h3>🕷️ 爬虫开发</h3>
+                    <p style="font-size: 0.9em;">requests / BeautifulSoup / Scrapy</p>
+                </div>
+                <div class="column">
+                    <h3>⚙️ 自动化</h3>
+                    <p style="font-size: 0.9em;">文件处理 / Excel / 邮件</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 幻灯片 9: 学习资源 -->
+        <div class="slide content-slide">
+            <h2>📚 推荐学习资源</h2>
+            <table>
+                <tr>
+                    <th>类型</th>
+                    <th>推荐</th>
+                    <th>说明</th>
+                </tr>
+                <tr>
+                    <td>在线教程</td>
+                    <td>菜鸟教程 / 廖雪峰</td>
+                    <td>免费中文教程</td>
+                </tr>
+                <tr>
+                    <td>视频课程</td>
+                    <td>B站</td>
+                    <td>黑马程序员等</td>
+                </tr>
+                <tr>
+                    <td>经典书籍</td>
+                    <td>Python编程：从入门到实践</td>
+                    <td>适合初学者</td>
+                </tr>
+                <tr>
+                    <td>练习平台</td>
+                    <td>LeetCode / 牛客网</td>
+                    <td>刷题练习</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- 幻灯片 10: 实战项目推荐 -->
+        <div class="slide content-slide">
+            <h2>💻 实战项目推荐</h2>
+            <div class="two-columns">
+                <div class="column">
+                    <h3>🟢 初级项目</h3>
+                    <ul style="font-size: 0.85em;">
+                        <li>计算器</li>
+                        <li>猜数字游戏</li>
+                        <li>待办事项清单</li>
+                        <li>单位转换器</li>
+                    </ul>
+                </div>
+                <div class="column">
+                    <h3>🟡 中级项目</h3>
+                    <ul style="font-size: 0.85em;">
+                        <li>学生成绩管理系统</li>
+                        <li>天气查询工具</li>
+                        <li>网页爬虫</li>
+                        <li>数据可视化</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="box" style="margin-top: 15px;">
+                <h3 style="color: #667eea;">🔴 高级项目</h3>
+                <p>个人博客系统 / 电商网站 / 数据分析项目</p>
+            </div>
+        </div>
+
+        <!-- 幻灯片 11: 学习建议 -->
+        <div class="slide content-slide">
+            <h2>💡 学习建议</h2>
+            <ul>
+                <li class="emoji-large">✅ <span class="highlight">边学边练</span> - 看完概念马上写代码</li>
+                <li class="emoji-large">✅ <span class="highlight">做项目</span> - 用学到的知识完成小项目</li>
+                <li class="emoji-large">✅ <span class="highlight">看代码</span> - 阅读别人的代码学习</li>
+                <li class="emoji-large">✅ <span class="highlight">写博客</span> - 记录学习笔记</li>
+                <li class="emoji-large">✅ <span class="highlight">加入社区</span> - 提问、交流、分享</li>
+            </ul>
+            <div class="tip-box" style="margin-top: 20px;">
+                记住：编程是一门实践技能，多写代码是进步的唯一途径！
+            </div>
+        </div>
+
+        <!-- 幻灯片 12: 学习计划 -->
+        <div class="slide content-slide">
+            <h2>📅 三个月学习计划</h2>
+            <table>
+                <tr>
+                    <th>时间</th>
+                    <th>学习内容</th>
+                </tr>
+                <tr>
+                    <td><strong>第1个月</strong></td>
+                    <td>基础语法 → 控制流程 → 数据结构 → 函数<br>小项目：计算器</td>
+                </tr>
+                <tr>
+                    <td><strong>第2个月</strong></td>
+                    <td>面向对象 → 文件操作 → 异常处理 → 标准库<br>小项目：学生管理系统</td>
+                </tr>
+                <tr>
+                    <td><strong>第3个月</strong></td>
+                    <td>选择方向深入学习 → 完成一个实战项目</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- 幻灯片 13: 常用命令 -->
+        <div class="slide content-slide">
+            <h2>⚡ 常用命令速查</h2>
+            <div class="two-columns">
+                <div class="column">
+                    <h3>Python 命令</h3>
+                    <ul style="font-size: 0.85em;">
+                        <li>python 文件.py - 运行</li>
+                        <li>python - 进入交互模式</li>
+                        <li>pip install 包 - 安装</li>
+                        <li>pip list - 查看已安装</li>
+                    </ul>
+                </div>
+                <div class="column">
+                    <h3>常用代码</h3>
+                    <ul style="font-size: 0.85em;">
+                        <li>列表推导式</li>
+                        <li>字典遍历</li>
+                        <li>with open() 文件操作</li>
+                        <li>try-except 异常处理</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 幻灯片 14: 封底 -->
+        <div class="slide cover-slide">
+            <div style="font-size: 6em; margin-bottom: 30px;">🐍</div>
+            <h1>开始你的 Python 之旅！</h1>
+            <p class="subtitle" style="margin-top: 30px;">"Talk is cheap, show me the code"</p>
+            <p style="margin-top: 40px; font-size: 1.1em;">加油！💪</p>
+        </div>
+
+        <!-- 导航按钮 -->
+        <button class="nav-btn prev" onclick="changeSlide(-1)">◀</button>
+        <button class="nav-btn next" onclick="changeSlide(1)">▶</button>
+
+        <!-- 页码 -->
+        <div class="page-number">
+            <span id="currentSlide">1</span> / <span id="totalSlides">14</span>
+        </div>
+
+        <!-- 进度条 -->
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+
+            if (n >= totalSlides) currentSlide = 0;
+            else if (n < 0) currentSlide = totalSlides - 1;
+            else currentSlide = n;
+
+            slides[currentSlide].classList.add('active');
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+
+            // 更新进度条
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        // 键盘导航
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                changeSlide(1);
+            } else if (e.key === 'ArrowLeft') {
+                changeSlide(-1);
+            }
+        });
+
+        // 初始化进度条
+        const initialProgress = (1 / totalSlides) * 100;
+        document.getElementById('progressBar').style.width = initialProgress + '%';
+    </script>
+</body>
+</html>
