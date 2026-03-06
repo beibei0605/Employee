@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>测试页面</title>
+</head>
+<body>
+    <h1>测试页面</h1>
+    <p>如果你能看到这个页面，说明服务器正常工作。</p>
+
+    <h2>JavaScript 测试</h2>
+    <p id="js-test">JavaScript 未加载</p>
+
+    <h2>Chart.js 测试</h2>
+    <p id="chart-test">Chart.js 未加载</p>
+
+    <canvas id="testChart"></canvas>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // 测试 JavaScript
+        document.getElementById('js-test').textContent = 'JavaScript 正常工作！';
+
+        // 测试 Chart.js
+        if (typeof Chart !== 'undefined') {
+            document.getElementById('chart-test').textContent = 'Chart.js 正常工作！';
+
+            // 创建测试图表
+            const ctx = document.getElementById('testChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['A', 'B', 'C'],
+                    datasets: [{
+                        label: '测试数据',
+                        data: [10, 20, 30],
+                        backgroundColor: ['#667eea', '#764ba2', '#f093fb']
+                    }]
+                }
+            });
+        } else {
+            document.getElementById('chart-test').textContent = 'Chart.js 加载失败！';
+        }
+    </script>
+</body>
+</html>

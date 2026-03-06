@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>员工情况分析系统</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>员工情况分析系统</h1>
+            <p class="subtitle">Employee Analytics Dashboard</p>
+        </header>
+
+        <div class="stats-cards">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-info">
+                    <div class="stat-value" id="totalEmployees">0</div>
+                    <div class="stat-label">总员工数</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-info">
+                    <div class="stat-value" id="avgSalary">0</div>
+                    <div class="stat-label">平均工资</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🏢</div>
+                <div class="stat-info">
+                    <div class="stat-value" id="totalDepts">0</div>
+                    <div class="stat-label">部门数量</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <div class="stat-info">
+                    <div class="stat-value" id="avgTenure">0</div>
+                    <div class="stat-label">平均工龄(年)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h2>部门人数分布</h2>
+                <canvas id="departmentChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h2>部门平均工资</h2>
+                <canvas id="salaryChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h2>职位分布 Top 10</h2>
+                <canvas id="positionChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h2>工资区间分布</h2>
+                <canvas id="salaryRangeChart"></canvas>
+            </div>
+
+            <div class="chart-card full-width">
+                <h2>入职趋势</h2>
+                <canvas id="hireTrendChart"></canvas>
+            </div>
+        </div>
+
+        <div class="table-section">
+            <h2>员工详情</h2>
+            <div class="filter-bar">
+                <select id="deptFilter">
+                    <option value="">所有部门</option>
+                </select>
+                <input type="text" id="searchInput" placeholder="搜索姓名...">
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>姓名</th>
+                        <th>部门</th>
+                        <th>职位</th>
+                        <th>工资</th>
+                        <th>入职日期</th>
+                        <th>工龄(年)</th>
+                    </tr>
+                </thead>
+                <tbody id="employeeTable">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
